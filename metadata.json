@@ -1,0 +1,6 @@
+{
+  "name": "住宅ローン計算機 (Mortgage Calculator)",
+  "description": "金利、借入金額、期間を入力して、毎月の返済額と返済総額を簡単に計算できるシンプルで使いやすい住宅ローンシミュレーターです。",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
