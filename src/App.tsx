@@ -52,6 +52,9 @@ export default function App() {
       monthlyPayment: Math.round(monthlyPayment),
       totalPayment: Math.round(totalPayment),
       totalInterest: Math.round(totalInterest),
+      principal,
+      monthlyRate,
+      totalMonths,
     };
   }, [interestRate, loanAmount, periodYears]);
 
@@ -72,7 +75,7 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-screen w-full bg-[#020617] flex items-center justify-center p-4 overflow-hidden text-slate-100 font-sans selection:bg-emerald-500/30">
+    <div className="relative h-[100dvh] w-full bg-[#020617] flex items-center justify-center p-2 sm:p-4 overflow-hidden text-slate-100 font-sans selection:bg-emerald-500/30">
       {/* Dynamic Background Blobs */}
       <div className="absolute inset-0 z-0 bg-slate-950 overflow-hidden">
         <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-600/30 blur-[120px] animate-pulse"></div>
@@ -81,24 +84,24 @@ export default function App() {
       </div>
 
       {/* Frosted Glass Card */}
-      <div className="relative z-10 w-full max-w-[380px] min-h-[720px] bg-white/10 backdrop-blur-2xl border border-white/20 rounded-[48px] shadow-2xl flex flex-col overflow-hidden">
+      <div className="relative z-10 w-full max-w-[380px] h-full max-h-[760px] bg-white/10 backdrop-blur-2xl border border-white/20 rounded-[48px] shadow-2xl flex flex-col overflow-hidden">
         {/* Header / Results Area */}
-        <div className="pt-12 pb-8 px-8 text-center border-b border-white/10 transition-colors">
-          <h1 className="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-6">住宅ローン計算機</h1>
-          
+        <div className="pt-6 pb-4 px-6 text-center border-b border-white/10 transition-colors">
+          <h1 className="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-3">住宅ローン計算機</h1>
+
           <div className="mb-2">
             <span className="text-xs text-slate-400 block mb-1">毎月の返済額</span>
-            <motion.div 
+            <motion.div
               key={results.monthlyPayment}
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              className="text-5xl font-light tracking-tight tabular-nums"
+              className="text-4xl font-light tracking-tight tabular-nums"
             >
               ¥{results.monthlyPayment.toLocaleString()}
             </motion.div>
           </div>
-          
-          <div className="mt-4">
+
+          <div className="mt-2">
             <span className="text-[10px] text-slate-400 uppercase tracking-wider block">
               返済総額: {formatYen(results.totalPayment)}
             </span>
@@ -109,9 +112,9 @@ export default function App() {
         </div>
 
         {/* Input Controls */}
-        <div className="flex-1 p-8 space-y-10">
+        <div className="flex-1 p-6 space-y-4 overflow-y-auto">
           {/* Interest Rate */}
-          <div className="space-y-4">
+          <div className="space-y-2">
             <div className="flex justify-between items-end">
               <label className="text-xs font-medium text-slate-300">金利 (年利)</label>
               <span className="text-2xl font-semibold text-emerald-400">
@@ -119,25 +122,24 @@ export default function App() {
               </span>
             </div>
             <div className="flex items-center justify-between gap-4">
-              <button 
+              <button
                 onClick={() => setInterestRate(prev => Math.max(MIN_RATE, Number((prev - RATE_STEP).toFixed(1))))}
-                className="flex-1 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center active:scale-95 text-2xl transition-all hover:bg-white/10"
+                className="flex-1 h-8 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center active:scale-95 text-2xl transition-all hover:bg-white/10"
               >
-                <Minus className="w-5 h-5" />
+                <Minus className="w-4 h-4" />
               </button>
-              <div className="w-1 bg-white/10 h-6 rounded-full"></div>
-              <button 
+              <div className="w-1 bg-white/10 h-5 rounded-full"></div>
+              <button
                 onClick={() => setInterestRate(prev => Math.min(MAX_RATE, Number((prev + RATE_STEP).toFixed(1))))}
-                className="flex-1 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center active:scale-95 text-2xl transition-all hover:bg-white/10"
+                className="flex-1 h-8 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center active:scale-95 text-2xl transition-all hover:bg-white/10"
               >
-                <Plus className="w-5 h-5" />
+                <Plus className="w-4 h-4" />
               </button>
             </div>
-            <div className="text-[10px] text-slate-500 text-center uppercase tracking-tighter">刻み: 0.1%</div>
           </div>
 
           {/* Loan Amount */}
-          <div className="space-y-4">
+          <div className="space-y-2">
             <div className="flex justify-between items-end">
               <label className="text-xs font-medium text-slate-300">借入金額</label>
               <span className="text-2xl font-semibold text-white">
@@ -145,25 +147,24 @@ export default function App() {
               </span>
             </div>
             <div className="flex items-center justify-between gap-4">
-              <button 
+              <button
                 onClick={() => setLoanAmount(prev => Math.max(MIN_AMOUNT, prev - AMOUNT_STEP))}
-                className="flex-1 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center active:scale-95 text-2xl transition-all hover:bg-white/10"
+                className="flex-1 h-8 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center active:scale-95 text-2xl transition-all hover:bg-white/10"
               >
-                <Minus className="w-5 h-5" />
+                <Minus className="w-4 h-4" />
               </button>
-              <div className="w-1 bg-white/10 h-6 rounded-full"></div>
-              <button 
+              <div className="w-1 bg-white/10 h-5 rounded-full"></div>
+              <button
                 onClick={() => setLoanAmount(prev => Math.min(MAX_AMOUNT, prev + AMOUNT_STEP))}
-                className="flex-1 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center active:scale-95 text-2xl transition-all hover:bg-white/10"
+                className="flex-1 h-8 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center active:scale-95 text-2xl transition-all hover:bg-white/10"
               >
-                <Plus className="w-5 h-5" />
+                <Plus className="w-4 h-4" />
               </button>
             </div>
-            <div className="text-[10px] text-slate-500 text-center uppercase tracking-tighter">刻み: 100万円</div>
           </div>
 
           {/* Loan Period */}
-          <div className="space-y-4">
+          <div className="space-y-2">
             <div className="flex justify-between items-end">
               <label className="text-xs font-medium text-slate-300">返済期間</label>
               <span className="text-2xl font-semibold text-white">
@@ -171,28 +172,60 @@ export default function App() {
               </span>
             </div>
             <div className="flex items-center justify-between gap-4">
-              <button 
+              <button
                 onClick={() => setPeriodYears(prev => Math.max(MIN_PERIOD, prev - PERIOD_STEP))}
-                className="flex-1 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center active:scale-95 text-2xl transition-all hover:bg-white/10"
+                className="flex-1 h-8 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center active:scale-95 text-2xl transition-all hover:bg-white/10"
               >
-                <Minus className="w-5 h-5" />
+                <Minus className="w-4 h-4" />
               </button>
-              <div className="w-1 bg-white/10 h-6 rounded-full"></div>
-              <button 
+              <div className="w-1 bg-white/10 h-5 rounded-full"></div>
+              <button
                 onClick={() => setPeriodYears(prev => Math.min(MAX_PERIOD, prev + PERIOD_STEP))}
-                className="flex-1 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center active:scale-95 text-2xl transition-all hover:bg-white/10"
+                className="flex-1 h-8 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center active:scale-95 text-2xl transition-all hover:bg-white/10"
               >
-                <Plus className="w-5 h-5" />
+                <Plus className="w-4 h-4" />
               </button>
             </div>
-            <div className="text-[10px] text-slate-500 text-center uppercase tracking-tighter">刻み: 5年</div>
+          </div>
+
+          {/* Formula */}
+          <div className="space-y-2">
+            <div className="flex justify-between items-end">
+              <label className="text-xs font-medium text-slate-300">計算式</label>
+            </div>
+            <div className="rounded-2xl bg-white/5 border border-white/10 px-3 py-4 overflow-x-auto">
+              <div className="text-[10px] text-slate-300 font-mono tabular-nums whitespace-nowrap text-center space-y-3 min-w-fit">
+                <div className="flex items-center justify-center gap-2 text-slate-400">
+                  <span>M =</span>
+                  <span className="inline-flex flex-col items-center leading-tight">
+                    <span className="px-1 border-b border-slate-400 pb-0.5">
+                      P × r × (1+r)<sup>n</sup>
+                    </span>
+                    <span className="px-1 pt-0.5">
+                      (1+r)<sup>n</sup> − 1
+                    </span>
+                  </span>
+                </div>
+                <div className="flex items-center justify-center gap-2">
+                  <span>=</span>
+                  <span className="inline-flex flex-col items-center leading-tight">
+                    <span className="px-1 border-b border-slate-300 pb-0.5">
+                      {results.principal.toLocaleString()} × {results.monthlyRate.toFixed(6)} × (1+{results.monthlyRate.toFixed(6)})<sup>{results.totalMonths}</sup>
+                    </span>
+                    <span className="px-1 pt-0.5">
+                      (1+{results.monthlyRate.toFixed(6)})<sup>{results.totalMonths}</sup> − 1
+                    </span>
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
         {/* Footer */}
-        <div className="p-8 bg-black/20 text-center">
+        <div className="p-4 bg-black/20 text-center">
           <div className="text-[11px] text-slate-400 leading-relaxed">元利均等返済方式による概算です</div>
-          <div className="h-1 w-12 bg-white/20 rounded-full mx-auto mt-4"></div>
+          <div className="h-1 w-12 bg-white/20 rounded-full mx-auto mt-2"></div>
         </div>
       </div>
     </div>
